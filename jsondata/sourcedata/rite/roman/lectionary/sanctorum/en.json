@@ -39,9 +39,9 @@
         }
     },
     "Transfiguration": {
-        "first_reading": "",
-        "responsorial_psalm": "",
-        "second_reading": "",
+        "first_reading": "Daniel 7:9-10, 13-14",
+        "responsorial_psalm": "Psalm 97",
+        "second_reading": "2 Peter 1:16-19",
         "gospel_acclamation": "",
         "gospel": ""
     },
@@ -62,18 +62,18 @@
         }
     },
     "ExaltationCross": {
-        "first_reading": "",
-        "responsorial_psalm": "",
-        "second_reading": "",
+        "first_reading": "Numbers 21:4-9",
+        "responsorial_psalm": "Psalm 78",
+        "second_reading": "Philippians 2:6-11",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "John 3:13-17"
     },
     "AllSaints": {
-        "first_reading": "",
-        "responsorial_psalm": "",
-        "second_reading": "",
+        "first_reading": "Revelation 7:2-4, 9-14",
+        "responsorial_psalm": "Psalm 24",
+        "second_reading": "1 John 3:1-3",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Matthew 5:1-12a"
     },
     "AllSouls": {
         "schema_one": {
@@ -643,10 +643,10 @@
         "gospel": ""
     },
     "StMaryMagdalene": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Song of Songs 3:1-4",
+        "responsorial_psalm": "Psalm 63",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "John 20:1-2, 11-18"
     },
     "StBridget": {
         "first_reading": "",
@@ -655,10 +655,10 @@
         "gospel": ""
     },
     "StJamesAp": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "2 Corinthians 4:7-15",
+        "responsorial_psalm": "Psalm 126",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Matthew 20:20-28"
     },
     "StsJoachimAnne": {
         "first_reading": "",
@@ -787,10 +787,10 @@
         "gospel": ""
     },
     "StBartholomewAp": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Revelation 21:9-14",
+        "responsorial_psalm": "Psalm 145",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "John 1:45-51"
     },
     "StLouis": {
         "first_reading": "",
@@ -829,10 +829,10 @@
         "gospel": ""
     },
     "NativityVirginMary": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Micah 5:1-4",
+        "responsorial_psalm": "Psalm 13",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Matthew 1:1-16, 18-23"
     },
     "StJohnChrysostom": {
         "first_reading": "",
@@ -865,10 +865,10 @@
         "gospel": ""
     },
     "StMatthewEvangelist": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Ephesians 4:1-7, 11-13",
+        "responsorial_psalm": "Psalm 19",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Matthew 9:9-13"
     },
     "StsCosmasDamian": {
         "first_reading": "",
@@ -889,10 +889,10 @@
         "gospel": ""
     },
     "StsArchangels": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Daniel 7:9-10, 13-14",
+        "responsorial_psalm": "Psalm 138",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "John 1:47-51"
     },
     "StJerome": {
         "first_reading": "",
@@ -973,10 +973,10 @@
         "gospel": ""
     },
     "StLukeEvangelist": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "2 Timothy 4:10-17",
+        "responsorial_psalm": "Psalm 145",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Luke 10:1-9"
     },
     "StsJeanBrebeuf": {
         "first_reading": "",
@@ -1003,10 +1003,10 @@
         "gospel": ""
     },
     "StSimonStJudeAp": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Ephesians 2:19-22",
+        "responsorial_psalm": "Psalm 19",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Luke 6:12-19"
     },
     "StMartinPorres": {
         "first_reading": "",
@@ -1093,10 +1093,10 @@
         "gospel": ""
     },
     "StAndrewAp": {
-        "first_reading": "",
-        "responsorial_psalm": "",
+        "first_reading": "Romans 10:9-18",
+        "responsorial_psalm": "Psalm 19",
         "gospel_acclamation": "",
-        "gospel": ""
+        "gospel": "Matthew 4:18-22"
     },
     "StFrancisXavier": {
         "first_reading": "1 Corinthians 9:16-19, 22-23",
