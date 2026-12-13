@@ -72,7 +72,7 @@
         "first_reading": "Revelation 7:2-4, 9-14",
         "responsorial_psalm": "Psalm 24",
         "second_reading": "1 John 3:1-3",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "Matthew 11:28",
         "gospel": "Matthew 5:1-12a"
     },
     "AllSouls": {
@@ -657,7 +657,7 @@
     "StJamesAp": {
         "first_reading": "2 Corinthians 4:7-15",
         "responsorial_psalm": "Psalm 126",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "Cf. John 15:16",
         "gospel": "Matthew 20:20-28"
     },
     "StsJoachimAnne": {
@@ -789,7 +789,7 @@
     "StBartholomewAp": {
         "first_reading": "Revelation 21:9-14",
         "responsorial_psalm": "Psalm 145",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "John 1:49",
         "gospel": "John 1:45-51"
     },
     "StLouis": {
@@ -891,7 +891,7 @@
     "StsArchangels": {
         "first_reading": "Daniel 7:9-10, 13-14",
         "responsorial_psalm": "Psalm 138",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "Psalm 103:21",
         "gospel": "John 1:47-51"
     },
     "StJerome": {
@@ -975,7 +975,7 @@
     "StLukeEvangelist": {
         "first_reading": "2 Timothy 4:10-17",
         "responsorial_psalm": "Psalm 145",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "Cf. John 15:16",
         "gospel": "Luke 10:1-9"
     },
     "StsJeanBrebeuf": {
@@ -1095,7 +1095,7 @@
     "StAndrewAp": {
         "first_reading": "Romans 10:9-18",
         "responsorial_psalm": "Psalm 19",
-        "gospel_acclamation": "",
+        "gospel_acclamation": "Matthew 4:19",
         "gospel": "Matthew 4:18-22"
     },
     "StFrancisXavier": {
