@@ -39,7 +39,7 @@
             },
             "metadata": {
                 "action": "createNew",
-                "since_year": 2016
+                "since_year": 2017
             }
         },
         {
@@ -216,7 +216,8 @@
             },
             "metadata": {
                 "action": "makePatron",
-                "since_year": 1970
+                "since_year": 1970,
+                "url": "https://fides.org/en/news/9607-VATICAN_The_Month_of_Mary_Marian_Shrines_in_Africa_1_South_Africa_Mary_Queen_assumed_into_Heaven_patroness_of_South_Africa"
             }
         },
         {
