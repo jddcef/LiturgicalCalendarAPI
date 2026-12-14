@@ -21,6 +21,7 @@ use LiturgicalCalendar\Api\Enum\LitLocale;
 use LiturgicalCalendar\Api\Enum\Rite;
 use LiturgicalCalendar\Api\Enum\RomanMissal;
 use LiturgicalCalendar\Api\Enum\YearType;
+use LiturgicalCalendar\Api\Enum\GrammaticalGender;
 use LiturgicalCalendar\Api\Enum\JsonData;
 use LiturgicalCalendar\Api\Http\Enum\AcceptabilityLevel;
 use LiturgicalCalendar\Api\Http\Enum\AcceptHeader;
@@ -45,6 +46,7 @@ use LiturgicalCalendar\Api\Models\PropriumDeTemporeEvent;
 use LiturgicalCalendar\Api\Models\RelativeLiturgicalDate;
 use LiturgicalCalendar\Api\Models\Calendar\LitCommons;
 use LiturgicalCalendar\Api\Models\Calendar\LiturgicalEvent;
+use LiturgicalCalendar\Api\Models\Lectionary\LectionarySources;
 use LiturgicalCalendar\Api\Models\Calendar\LiturgicalEventCollection;
 use LiturgicalCalendar\Api\Models\Calendar\Missal\AmbrosianMissalResolver;
 use LiturgicalCalendar\Api\Models\Calendar\Precedence\AmbrosianPrecedenceResolver;
@@ -170,7 +172,10 @@ final class CalendarHandler extends AbstractHandler
      */
     private string $CachePath = '';
     private string $CacheFile = '';
-    /** Per-process memo of the source-data cache version. {@see self::computeEngineCacheDataVersion()} */
+    /** Per-process memo of the lectionary sources sidecar. {@see self::setReadingsSourceUrls()} */
+    private static ?LectionarySources $lectionarySources = null;
+
+    /** Memo of the engine cache digest (source data, translations, code). {@see self::engineCacheDataVersion()} */
     private static ?string $engineCacheDataVersion = null;
     private ?string $DioceseName                   = null;
     private ?DiocesanData $DiocesanData            = null;
@@ -825,48 +830,65 @@ final class CalendarHandler extends AbstractHandler
     }
 
     /**
-     * Short content fingerprint of the data that determines calendar output:
-     * the source JSON (jsondata/sourcedata) and the compiled gettext catalogs
-     * (i18n .mo files, which supply the translated event names baked into the
-     * cached response body). It is appended to the engine cache path so the
-     * cache is preserved across deploys that leave this data untouched and is
-     * automatically invalidated when a deploy changes it. Computed once per
-     * worker — the data does not change within a process lifetime.
+     * Short content fingerprint of everything that determines calendar output, appended to the
+     * engine cache path: the source JSON (jsondata/sourcedata), the compiled gettext catalogs
+     * (i18n .mo files, whose translated names are baked into the cached body), the PHP source
+     * that computes the calendar (src), and composer.lock for the libraries it runs on. A deploy
+     * that changes none of them keeps the cache; one that changes any of them, a code-only fix
+     * included, starts a fresh directory. Until the code was part of it, a precedence or
+     * serialization fix kept serving the calendars the old code had cached.
+     *
+     * Memoised in a static, so it is computed once per request under PHP-FPM or `php -S`
+     * (about 10 ms for the whole set) and once per process in long-running workers.
      */
     private static function engineCacheDataVersion(): string
     {
         if (null === self::$engineCacheDataVersion) {
             $root                         = Router::$apiFilePath;
-            self::$engineCacheDataVersion = self::computeEngineCacheDataVersion(
-                [
-                    $root . 'jsondata/sourcedata' => 'json',
-                    $root . 'i18n'                => 'mo',
-                ],
-                $root
-            );
+            self::$engineCacheDataVersion = self::computeEngineCacheDataVersion(self::engineCacheInputs($root), $root);
         }
         return self::$engineCacheDataVersion;
     }
 
     /**
+     * What the engine cache digest covers, as {@see self::computeEngineCacheDataVersion()} takes it:
+     * a directory or a single file under $root, mapped to the extension of the files to hash.
+     *
+     * @return array<string,string>
+     */
+    public static function engineCacheInputs(string $root): array
+    {
+        return [
+            $root . 'jsondata/sourcedata' => 'json',
+            $root . 'i18n'                => 'mo',
+            $root . 'src'                 => 'php',
+            $root . 'composer.lock'       => 'lock',
+        ];
+    }
+
+    /**
      * Pure, deterministic 12-hex digest of every file with the given extension
-     * under each directory, keyed by its path relative to $root (so the digest
-     * is stable across deploy locations such as api/dev vs api/v5).
+     * under each directory (or of the file itself, when a path names a file),
+     * keyed by its path relative to $root (so the digest is stable across deploy
+     * locations such as api/dev vs api/v5).
      *
      * Exposed for testing; production callers use {@see self::engineCacheDataVersion()}.
      *
-     * @param array<string,string> $dirsByExtension absolute directory => file extension to include
+     * @param array<string,string> $dirsByExtension absolute directory or file => file extension to include
      */
     public static function computeEngineCacheDataVersion(array $dirsByExtension, string $root): string
     {
         $entries = [];
         foreach ($dirsByExtension as $dir => $extension) {
-            if (false === is_dir($dir)) {
+            if (is_file($dir)) {
+                $iterator = [new \SplFileInfo($dir)];
+            } elseif (is_dir($dir)) {
+                $iterator = new \RecursiveIteratorIterator(
+                    new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)
+                );
+            } else {
                 continue;
             }
-            $iterator = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)
-            );
             foreach ($iterator as $fileInfo) {
                 if (false === ( $fileInfo instanceof \SplFileInfo ) || false === $fileInfo->isFile()) {
                     continue;
@@ -894,6 +916,26 @@ final class CalendarHandler extends AbstractHandler
     }
 
     /**
+     * Create a versioned engine cache directory for a handler other than this one (`/easter`
+     * caches in its `easter/` folder), with the sweep {@see self::ensureCachePathExists()} runs:
+     * whichever request creates the directory removes the stale sibling versions. A handler that
+     * made the directory with its own `mkdir()` would leave the siblings behind, since a later
+     * calendar request finds the directory there and skips the sweep. Best-effort: returns
+     * whether the directory exists afterwards, and never throws.
+     */
+    public static function createEngineCacheVersionDirectory(string $versionDir): bool
+    {
+        if (is_dir($versionDir)) {
+            return true;
+        }
+        $created = @mkdir($versionDir, 0755, true);
+        if ($created) {
+            self::pruneStaleEngineCacheVersions($versionDir);
+        }
+        return $created || is_dir($versionDir);
+    }
+
+    /**
      * Remove sibling versioned engine-cache dirs (vN-*) other than $currentVersionDir.
      * Best-effort: concurrent workers may race, so filesystem errors are ignored.
      */
@@ -916,19 +958,27 @@ final class CalendarHandler extends AbstractHandler
      */
     private static function removeDirectoryTree(string $dir): void
     {
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::CHILD_FIRST
-        );
-        foreach ($iterator as $fileInfo) {
-            if (false === ( $fileInfo instanceof \SplFileInfo )) {
-                continue;
+        // The iterator throws, rather than warns, on a folder it cannot open: an unreadable one,
+        // or one another worker removed first. The sweep runs on the response path (a calendar
+        // or `/easter` request that created a version directory), so it gives up on that tree
+        // instead; the engine-cache-prune job will meet whatever is left.
+        try {
+            $iterator = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($iterator as $fileInfo) {
+                if (false === ( $fileInfo instanceof \SplFileInfo )) {
+                    continue;
+                }
+                if ($fileInfo->isDir()) {
+                    @rmdir($fileInfo->getPathname());
+                } else {
+                    @unlink($fileInfo->getPathname());
+                }
             }
-            if ($fileInfo->isDir()) {
-                @rmdir($fileInfo->getPathname());
-            } else {
-                @unlink($fileInfo->getPathname());
-            }
+        } catch (\UnexpectedValueException) {
+            return;
         }
         @rmdir($dir);
     }
@@ -2691,9 +2741,9 @@ final class CalendarHandler extends AbstractHandler
      * If a fixed date optional memorial falls between 17 Dec. to 24 Dec., the Octave of Christmas or weekdays of the Lenten season,
      * it is reduced in rank to a Commemoration ( only the collect can be used )
      *
-     * @param PropriumDeSanctisEvent $propriumDeSanctisEvent the row of data comprising the event_key and grade of the memorial
+     * @param PropriumDeSanctisEvent|DecreeItemCreateNewFixed $propriumDeSanctisEvent the row of data comprising the event_key and grade of the memorial
      */
-    private function reduceMemorialsInAdventLentToCommemoration(PropriumDeSanctisEvent $propriumDeSanctisEvent): void
+    private function reduceMemorialsInAdventLentToCommemoration(PropriumDeSanctisEvent|DecreeItemCreateNewFixed $propriumDeSanctisEvent): void
     {
         //If a fixed date optional memorial falls between 17 Dec. to 24 Dec., the Octave of Christmas or weekdays of the Lenten season,
         //it is reduced in rank to a Commemoration ( only the collect can be used )
@@ -3053,6 +3103,7 @@ final class CalendarHandler extends AbstractHandler
                     $decreeItem->metadata->getUrl(),
                     $this->CalendarParams->Year
                 );
+                $this->reduceMemorialsInAdventLentToCommemoration($liturgicalEvent);
             } else {
                 $this->handleCoincidenceDecree($decreeItem);
             }
@@ -3150,6 +3201,42 @@ final class CalendarHandler extends AbstractHandler
     }
 
     /**
+     * The message that a saint has been declared a Doctor of the Church, agreeing with the saint's gender (#1109).
+     *
+     * The masculine message keeps the context-free msgid it always had, so its existing translations stay valid; the
+     * feminine one is the same English text under the `(SING_FEMM)` context. Until a language translates the feminine
+     * entry, pgettext() returns the English msgid, so the masculine translation is used instead rather than English.
+     *
+     * @param GrammaticalGender $gender The saint's grammatical gender
+     * @return string The translated message, with placeholders for the name, the year of the declaration,
+     *                the requested year and the source
+     */
+    private function doctorDeclaredMessage(GrammaticalGender $gender): string
+    {
+        /**translators:
+         * 1. Name of the liturgical event (a man)
+         * 2. Year in which was declared Doctor
+         * 3. Requested calendar year
+         * 4. Source of the information
+         */
+        $masculine = _('\'%1$s\' has been declared a Doctor of the Church since the year %2$d, applicable to the year %3$d (%4$s).');
+        if (GrammaticalGender::MASCULINE === $gender) {
+            return $masculine;
+        }
+
+        $msgid = '\'%1$s\' has been declared a Doctor of the Church since the year %2$d, applicable to the year %3$d (%4$s).';
+        /**translators:
+         * 1. Name of the liturgical event (a woman)
+         * 2. Year in which was declared Doctor
+         * 3. Requested calendar year
+         * 4. Source of the information
+         */
+        $feminine = pgettext('(SING_FEMM)', '\'%1$s\' has been declared a Doctor of the Church since the year %2$d, applicable to the year %3$d (%4$s).');
+
+        return $feminine === $msgid ? $masculine : $feminine;
+    }
+
+    /**
      * This function takes the list of Decrees of the Dicastery for Divine Worship and the Discipline of the Sacraments
      * which have elevated a liturgical event to the rank of Doctor of the Church and
      * updates the calendar accordingly.
@@ -3180,13 +3267,7 @@ final class CalendarHandler extends AbstractHandler
             if ($this->CalendarParams->Year >= $doctorDecreeMetadata->since_year) {
                 $existingLitEvent = $this->Cal->getLiturgicalEvent($doctorDecreeLiturgicalEvent->event_key);
                 if ($existingLitEvent !== null) {
-                    /**translators:
-                     * 1. Name of the liturgical event
-                     * 2. Year in which was declared Doctor
-                     * 3. Requested calendar year
-                     * 4. Source of the information
-                     */
-                    $message          = _('\'%1$s\' has been declared a Doctor of the Church since the year %2$d, applicable to the year %3$d (%4$s).');
+                    $message          = $this->doctorDeclaredMessage($doctorDecreeLiturgicalEvent->gender);
                     $this->Messages[] = sprintf(
                         $message,
                         '<i>' . $existingLitEvent->name . '</i>',
@@ -3213,9 +3294,10 @@ final class CalendarHandler extends AbstractHandler
      *
      * @param LitGrade $grade The grade of the liturgical event (e.g. 'memorial', 'feast', etc.)
      *                               Defaults to LitGrade::MEMORIAL if not provided.
+     * @param bool $applyDecree2009 Whether to also apply the 2009 optional memorial decree.
      * @return void
      */
-    private function applyDecrees(LitGrade $grade = LitGrade::MEMORIAL): void
+    private function applyDecrees(LitGrade $grade = LitGrade::MEMORIAL, bool $applyDecree2009 = true): void
     {
         if (count($this->decreeItems) === 0) {
             throw new ServiceUnavailableException('We seem to be missing data for Decrees of the Dicastery for Divine Worship and the Discipline of the Sacraments: no data found!');
@@ -3240,7 +3322,7 @@ final class CalendarHandler extends AbstractHandler
             }
         }
 
-        if ($this->CalendarParams->Year === 2009) {
+        if ($applyDecree2009 && $this->CalendarParams->Year === 2009) {
             //Conversion of St. Paul falls on a Sunday in the year 2009
             //Faculty to celebrate as optional memorial
             $this->applyOptionalMemorialDecree2009();
@@ -4666,6 +4748,8 @@ final class CalendarHandler extends AbstractHandler
         // :MEMORIALS_FROM_DECREES
         $this->loadMemorialsFromDecreesData();
         $this->applyDecrees(LitGrade::MEMORIAL);
+        // Decrees that raise an existing memorial to a feast (e.g. StMaryMagdalene, 2016)
+        $this->applyDecrees(LitGrade::FEAST, false);
 
         //11. Proper obligatory memorials, and that is:
         //a ) obligatory memorial of the seconday Patron of a place, of a diocese, of a region or religious province
@@ -5262,6 +5346,50 @@ final class CalendarHandler extends AbstractHandler
     }
 
     /**
+     * Give each event of a national or diocesan calendar its readings page on the bishops'
+     * conference site that follows that nation's calendar (#1074): the USCCB for the US, the CEI
+     * for Italy. Events of other calendars, other rites, or dates outside a site's published range
+     * get none; see {@see LectionarySources::urlFor()}.
+     *
+     * The sidecar lives under jsondata/sourcedata, so the engine cache digest covers it: a change
+     * to a site's range or pages rebuilds every cached calendar.
+     */
+    private function setReadingsSourceUrls(): void
+    {
+        $nation = $this->CalendarParams->NationalCalendar;
+        if ($nation === null) {
+            return;
+        }
+        self::$lectionarySources ??= LectionarySources::fromFile(JsonData::LECTIONARY_SOURCES_FILE->path());
+        // The map only finds a vigil's celebration: a key may occur on two dates of one response
+        // (a saint at both ends of a liturgical year), so every occurrence is stamped from the list.
+        $allEvents = $this->Cal->getLiturgicalEventsCollection();
+        $events    = [];
+        foreach ($allEvents as $event) {
+            $events[$event->event_key] ??= $event;
+        }
+        foreach ($allEvents as $event) {
+            // A vigil that takes its celebration's readings (a Sunday's Saturday evening Mass) links
+            // the celebration's page; one with readings of its own does not. createVigilMassFor()
+            // gives such a vigil its celebration's very readings object, so identity tells them
+            // apart, not content: two sets of readings still empty in a locale compare equal.
+            $celebration                = $event->is_vigil_mass === true && $event->is_vigil_for !== null ? ( $events[$event->is_vigil_for] ?? null ) : null;
+            $sharesReadingsOf           = $celebration !== null && isset($celebration->readings, $event->readings) && $celebration->readings === $event->readings
+                ? $celebration->event_key
+                : null;
+            $event->readings_source_url = self::$lectionarySources->urlFor(
+                $nation,
+                $this->CalendarParams->Rite,
+                $event->event_key,
+                $event->date,
+                $event->is_vigil_mass === true,
+                $event->grade === LitGrade::COMMEMORATION,
+                $sharesReadingsOf
+            );
+        }
+    }
+
+    /**
      * This function generates the response for the requested Liturgical Calendar.
      *
      * Depending on the value of $this->CalendarParams->ReturnType, it will either return a JSON object,
@@ -5275,6 +5403,7 @@ final class CalendarHandler extends AbstractHandler
      */
     private function prepareResponseBody(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
+        $this->setReadingsSourceUrls();
         $SerializeableLitCal                                   = new \stdClass();
         $SerializeableLitCal->litcal                           = $this->Cal->getLiturgicalEventsCollection();
         $SerializeableLitCal->settings                         = new \stdClass();

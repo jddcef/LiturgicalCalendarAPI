@@ -287,7 +287,7 @@ final class LiturgicalEventCollection
             $this->weekdaysChristmas->addEvent($litEvent);
         } elseif (str_starts_with($key, 'DayAfterEpiphany')) {
             $this->weekdaysEpiphany->addEvent($litEvent);
-        } elseif (str_starts_with($key, 'LentWeekday')) {
+        } elseif (str_starts_with($key, 'LentWeekday') || preg_match('/^(Thursday|Friday|Saturday)AfterAshWednesday$/', $key) === 1) {
             $this->weekdaysLent->addEvent($litEvent);
         } elseif (str_starts_with($key, 'EasterWeekday')) {
             $this->weekdaysEaster->addEvent($litEvent);
@@ -772,7 +772,7 @@ final class LiturgicalEventCollection
      * solemnities collection and removed from feasts or memorials if necessary. If the new grade is
      * FEAST, it is moved to the feasts collection from solemnities or memorials. If the new grade is
      * MEMORIAL, it is added to the memorials collection and removed from solemnities or feasts if
-     * needed.
+     * needed. If the new grade is below MEMORIAL, it is removed from the memorials collection.
      *
      * @param string $key The key associated with the liturgical event.
      * @param LitGrade $newGradeValue The new grade of the liturgical event.
@@ -809,6 +809,8 @@ final class LiturgicalEventCollection
             } elseif ($oldGradeValue->value > LitGrade::MEMORIAL->value) {
                 $this->feasts->removeEvent($key);
             }
+        } elseif ($this->memorials->hasKey($key)) {
+            $this->memorials->removeEvent($key);
         }
     }
 
@@ -1651,9 +1653,21 @@ final class LiturgicalEventCollection
         $litEvent->liturgical_season      = $eventForWhichIsVigilMass->liturgical_season;
         $litEvent->holy_day_of_obligation = $eventForWhichIsVigilMass->holy_day_of_obligation;
 
+        // An event whose lectionary entry has a vigil (Pentecost, NativityJohnBaptist, StsPeterPaulAp,
+        // Assumption) already carries only its day Mass by the time its vigil is created, so the
+        // vigil's own readings are looked up in the lectionary; falling back to the event's readings
+        // served the day Mass at the vigil (e.g. Psalm 139 instead of 71 on the eve of the Nativity
+        // of John the Baptist).
+        // A diocesan event's readings may have been found under its key without the diocese prefix
+        // (see setYearCyclesAndVigils()), so the vigil lookup tries that key as well; the identity
+        // check in getVigilReadingsFor() still pairs a vigil only with its own day Mass.
         $readings = ( $eventForWhichIsVigilMass->readings instanceof ReadingsFestiveWithVigil || $eventForWhichIsVigilMass->readings instanceof ReadingsChristmas )
                                         ? $eventForWhichIsVigilMass->readings->vigil
-                                        : $eventForWhichIsVigilMass->readings;
+                                        : ( self::$lectionary->getVigilReadingsFor($key, $eventForWhichIsVigilMass->readings)
+                                            ?? ( preg_match('/^[a-z]{6}_[a-z]{2}_/', $key)
+                                                ? self::$lectionary->getVigilReadingsFor(substr($key, 10), $eventForWhichIsVigilMass->readings)
+                                                : null )
+                                            ?? $eventForWhichIsVigilMass->readings );
         $litEvent->setReadings($readings);
         $this->liturgicalEvents->addEvent($litEvent);
 
