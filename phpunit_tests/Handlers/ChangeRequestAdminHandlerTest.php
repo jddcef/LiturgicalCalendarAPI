@@ -426,7 +426,7 @@ final class ChangeRequestAdminHandlerTest extends RepositoryTestCase
         $batchId = $this->submitFor('editor-1', 'US');
 
         $request = $this->request('POST', '/admin/change-requests/' . $batchId . '/approve', 'admin-1');
-        $handler = $this->handler(['change-requests', $batchId, 'approve'], [new ConnectException('unreachable', new Psr17Factory()->createRequest('POST', 'http://openfga.test'))]);
+        $handler = $this->handler(['change-requests', $batchId, 'approve'], [new ConnectException('unreachable', ( new Psr17Factory() )->createRequest('POST', 'http://openfga.test'))]);
 
         try {
             $handler->handle($request);

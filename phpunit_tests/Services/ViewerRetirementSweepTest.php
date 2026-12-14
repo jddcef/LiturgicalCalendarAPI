@@ -253,7 +253,7 @@ final class ViewerRetirementSweepTest extends TestCase
         $outbox = $this->createMock(OutboxBatchInsertInterface::class);
         $outbox->expects($this->never())->method('insertBatch');
 
-        $plan = new ViewerRetirementSweep(
+        $sweep = new ViewerRetirementSweep(
             $this->fakeFga(),
             $zitadel,
             $requests,
@@ -261,7 +261,8 @@ final class ViewerRetirementSweepTest extends TestCase
             $audit,
             $outbox,
             new OutboxNotifier(null, 'litcal:test-stream'),
-        )->plan();
+        );
+        $plan  = $sweep->plan();
 
         self::assertFalse($plan->isEmpty());
         self::assertNotContains('fga:write', array_map(static fn (string $e): string => explode(' ', $e)[0], $this->events));

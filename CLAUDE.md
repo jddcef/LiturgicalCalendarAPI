@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-The Liturgical Calendar API is a PSR-7/15/17 compliant REST API written in PHP 8.4+ that generates the Roman Catholic liturgical calendar for any given year.
+The Liturgical Calendar API is a PSR-7/15/17 compliant REST API written in PHP 8.3+ that generates the Roman Catholic liturgical calendar for any given year.
 It calculates mobile festivities and determines the precedence of solemnities, feasts, and memorials.
 The API serves calendar data for nations, dioceses, or groups of dioceses in various formats: JSON, YAML, XML, or ICS.
 
@@ -662,7 +662,9 @@ git checkout -b feature/your-feature-name
 
 ## System Requirements
 
-- PHP >= 8.4 (uses modern syntax like `array_find`)
+- PHP >= 8.3. Composer resolves the lockfile against that minimum and polyfills PHP 8.4 array functions such as `array_find`.
+- Use PHP 8.3 syntax. Where source models need public reads for object mapping and writes through setters, enforce the write contract with
+  `@phpstan-readonly-allow-private-mutation` instead of PHP 8.4 asymmetric visibility.
 - Extensions: intl, zip, calendar, yaml, gettext, curl, json, xml, etc.
 - System `gettext` package with language packs
 - Optional: `apcu` for caching (experimental)

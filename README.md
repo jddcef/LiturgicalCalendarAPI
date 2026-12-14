@@ -183,7 +183,7 @@ Any application could use the endpoint in a similar manner: an Android App, a pl
 
 System requirements:
 
-* PHP >= 8.4 (we make use of more modern PHP functions such as `array_find`)
+* PHP 8.3 or later (CI tests PHP 8.3 and 8.4; the Docker image uses PHP 8.4)
 * PHP modules installed and enabled: `intl` • `zip` • `calendar` • `yaml` • `gettext`
 * System package `gettext` and language packs for all the supported languages
 * PHP module `apcu` is optional and currently under testing.

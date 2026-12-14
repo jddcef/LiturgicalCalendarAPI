@@ -24,8 +24,7 @@ final class MigrateHandlerTest extends TestCase
         if (!extension_loaded('pdo_sqlite')) {
             $this->markTestSkipped(
                 'pdo_sqlite extension required for MigrateHandlerTest. '
-                . 'On Debian/Ubuntu: sudo apt-get install -y php8.4-sqlite3 '
-                . '&& sudo phpenmod -v 8.4 -s cli pdo_sqlite sqlite3.'
+                . 'On Debian/Ubuntu, install the phpX.Y-sqlite3 package matching your PHP CLI version.'
             );
         }
 

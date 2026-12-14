@@ -47,7 +47,7 @@ final class ClientKeyTest extends ApiTestCase
      */
     private function invalidateBlockedHosts(InstallationRepository $repo): void
     {
-        new BlockedHostCache($repo, RedisKeyValueStore::fromEnv())->invalidate();
+        ( new BlockedHostCache($repo, RedisKeyValueStore::fromEnv()) )->invalidate();
     }
 
     /**
@@ -58,7 +58,7 @@ final class ClientKeyTest extends ApiTestCase
         if (!self::isDatabaseConfigured()) {
             $this->markTestSkipped('Database not configured — client keys are stored in the database');
         }
-        $result         = new ClientKeyRepository()->generate('route-test', '1.0.0', 'test', null, 'phpunit');
+        $result         = ( new ClientKeyRepository() )->generate('route-test', '1.0.0', 'test', null, 'phpunit');
         $id             = $result['record']['id'];
         $this->keyIds[] = is_string($id) ? $id : '';
 

@@ -41,7 +41,8 @@ final class LitCalItemCreateNewFixed extends LiturgicalEventData
     /** @var LitColor[] */
     public readonly array $color;
 
-    public private(set) LitGrade $grade;
+    /** @phpstan-readonly-allow-private-mutation */
+    public LitGrade $grade;
 
     public readonly ?string $grade_display;
 
@@ -50,7 +51,8 @@ final class LitCalItemCreateNewFixed extends LiturgicalEventData
 
     public readonly LitEventType $type;
 
-    public private(set) DateTime $date;
+    /** @phpstan-readonly-allow-private-mutation */
+    public DateTime $date; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Computed for the requested year.)
 
 
     /**

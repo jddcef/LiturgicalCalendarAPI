@@ -17,13 +17,15 @@ final class DecreeItemCreateNewFixed extends DecreeEventData
     /** @var LitColor[] */
     public readonly array $color;
 
-    public private(set) LitGrade $grade;
+    /** @phpstan-readonly-allow-private-mutation */
+    public LitGrade $grade;
 
     public readonly LitCommons $common;
 
     public readonly LitEventType $type;
 
-    public private(set) DateTime $date;
+    /** @phpstan-readonly-allow-private-mutation */
+    public DateTime $date; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Computed for the requested year.)
 
     /**
      * Creates a new LitCalItemCreateNewFixed object.

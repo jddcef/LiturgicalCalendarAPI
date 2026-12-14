@@ -27,23 +27,28 @@ final class PropriumDeSanctisEvent extends AbstractJsonSrcData
     /**
      * The liturgical colours licit for this celebration.
      *
-     * `private(set)` rather than `readonly` because {@see self::resolveAdLibitumColors()}
-     * may append an *ad libitum* colour once the date is known (issue #781). Every other
-     * writer is outside the class and unaffected.
+     * {@see self::resolveAdLibitumColors()} may append an *ad libitum* colour
+     * once the date is known (issue #781).
      *
      * @var LitColor[] $color
+     * @phpstan-readonly-allow-private-mutation
      */
-    public private(set) array $color;
+    public array $color;
     /** @var LitCommons|LitMassVariousNeeds[] $common */
     public readonly LitCommons|array $common;
-    public private(set) LitGrade $grade;
+    /** @phpstan-readonly-allow-private-mutation */
+    public LitGrade $grade;
     public readonly ?string $grade_display;
     public readonly LitEventType $type;
     public readonly string $calendar;
-    public private(set) DateTime $date;
-    public private(set) string $name;
-    public private(set) string $decree;
-    public private(set) int $since_year;
+    /** @phpstan-readonly-allow-private-mutation */
+    public DateTime $date; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Computed for the requested year.)
+    /** @phpstan-readonly-allow-private-mutation */
+    public string $name; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Assigned when loading translations.)
+    /** @phpstan-readonly-allow-private-mutation */
+    public string $decree; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Assigned for missal additions.)
+    /** @phpstan-readonly-allow-private-mutation */
+    public int $since_year; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Assigned for missal additions.)
     /**
      * Whether the event is "of the Lord" (dominical), if applicable to the source data.
      * Absent/null for source data that does not classify dominical events (e.g. the Roman proprium).

@@ -207,7 +207,7 @@ final class ApiKeyMiddlewareTest extends TestCase
         $request = ( new ServerRequest('GET', '/calendar') )
             ->withHeader('X-Api-Key', 'litcal_test_x')
             ->withHeader('X-Forwarded-For', 'unknown');
-        new ApiKeyMiddleware($repo, $audit)->process($request, $this->captureHandler());
+        ( new ApiKeyMiddleware($repo, $audit) )->process($request, $this->captureHandler());
     }
 
     public function testAValidForwardedAddressIsStillAudited(): void
@@ -224,7 +224,7 @@ final class ApiKeyMiddlewareTest extends TestCase
         $request = ( new ServerRequest('GET', '/calendar') )
             ->withHeader('X-Api-Key', 'litcal_test_x')
             ->withHeader('X-Real-IP', '2001:db8::1');
-        new ApiKeyMiddleware($repo, $audit)->process($request, $this->captureHandler());
+        ( new ApiKeyMiddleware($repo, $audit) )->process($request, $this->captureHandler());
     }
 
     /** Usage auditing never stops a request: a failing INSERT is logged (once per process) and the handler still runs. */

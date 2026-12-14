@@ -17,12 +17,14 @@ final class PropriumDeTemporeEvent extends AbstractJsonSrcData
     ];
 
     public readonly string $event_key;
-    public private(set) string $name;
+    /** @phpstan-readonly-allow-private-mutation */
+    public string $name; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Assigned when loading translations.)
     public readonly LitGrade $grade;
     public readonly LitEventType $type;
     /** @var LitColor[] $color */
     public readonly array $color;
-    public private(set) DateTime $date;
+    /** @phpstan-readonly-allow-private-mutation */
+    public DateTime $date; // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Computed for the requested year.)
     /**
      * Whether the event is "of the Lord" (dominical), if applicable to the source data.
      * Absent/null for source data that does not classify dominical events (e.g. the Roman proprium).

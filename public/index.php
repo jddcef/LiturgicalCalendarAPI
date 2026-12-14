@@ -2,7 +2,7 @@
 
 /**
  * Liturgical Calendar API main script
- * PHP version 8.4
+ * PHP version 8.3+
  * @author  John Romano D'Orazio <priest@johnromanodorazio.com>
  * @link    https://litcal.johnromanodorazio.com
  * @license Apache 2.0 License

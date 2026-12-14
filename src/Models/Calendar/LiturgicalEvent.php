@@ -51,7 +51,9 @@ final class LiturgicalEvent implements \JsonSerializable
     public ?string $grade_display;
     /** @var LitCommons|LitMassVariousNeeds[] */
     public LitCommons|array $common;  //["Proper"] or one or more Commons
-    public private(set) ReadingsAbstract|ReadingsMultipleSchemas|ReadingsChristmas|ReadingsWithEvening|ReadingsFestiveWithVigil|ReadingsCommons $readings;
+    /** @phpstan-readonly-allow-private-mutation */
+    // @phpstan-ignore property.uninitializedReadonlyByPhpDoc (Assigned by setReadings after construction.)
+    public ReadingsAbstract|ReadingsMultipleSchemas|ReadingsChristmas|ReadingsWithEvening|ReadingsFestiveWithVigil|ReadingsCommons $readings;
 
     /** The following properties are set externally, but may be optional and therefore may remain null */
     public ?int $psalter_week    = null;

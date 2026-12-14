@@ -227,7 +227,7 @@ final class AuthChangeRequestHandlerTest extends RepositoryTestCase
         self::assertSame('rejected', $body['change_requests'][0]['review_status']);
         self::assertSame('Feast rank is wrong for this diocese', $body['change_requests'][0]['rejected_reason']);
 
-        $detail = new ChangeRequestHandler(['change-requests', $batchId], $this->repo)
+        $detail = ( new ChangeRequestHandler(['change-requests', $batchId], $this->repo) )
             ->handle($this->request('GET', '/auth/change-requests/' . $batchId, 'user-1'));
 
         $detailBody = json_decode((string) $detail->getBody(), true);

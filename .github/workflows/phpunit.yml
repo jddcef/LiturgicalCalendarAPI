@@ -24,12 +24,13 @@ concurrency:
   # If true, cancel any previous runs in the same concurrency group.
   cancel-in-progress: true
 
-env:
-  PHP_VERSION: '8.4'
-
 jobs:
   phpunit_tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
 
     services:
       postgres:
@@ -57,7 +58,7 @@ jobs:
       - name: Setup PHP with PECL extensions
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
-          php-version: ${{ env.PHP_VERSION }}
+          php-version: ${{ matrix.php }}
           extensions: yaml, intl, zip, calendar, gettext, apcu, opcache, pdo_pgsql, pdo_sqlite
           # APCu is installed but deliberately left OFF under the CLI SAPI (#835), which mirrors the
           # deployment host: production selects Redis and never takes the APCu path, so a real APCu
@@ -75,19 +76,23 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor
-          key: composer-${{ hashFiles('composer.lock') }}
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
           restore-keys: |
-            composer-
+            composer-${{ matrix.php }}-
 
       - name: Cache PHPUnit cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .phpunit.cache
-          key: phpunit-${{ hashFiles('phpunit.xml.dist') }}
-          restore-keys: phpunit-
+          key: phpunit-${{ matrix.php }}-${{ hashFiles('phpunit.xml.dist') }}
+          restore-keys: phpunit-${{ matrix.php }}-
 
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --no-progress
+
+      - name: Check syntax on the minimum PHP version
+        if: ${{ matrix.php == '8.3' }}
+        run: composer parallel-lint
 
       - name: Configure environment for testing
         run: |
@@ -232,7 +237,7 @@ jobs:
           fi
 
       - name: Upload coverage to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.php == '8.4' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -241,7 +246,7 @@ jobs:
           fail_ci_if_error: false
 
       - name: Upload test results to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.php == '8.4' }}
         uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1.2.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

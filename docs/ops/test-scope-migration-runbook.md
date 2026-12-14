@@ -28,7 +28,7 @@ Before starting, confirm:
 
 - `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, and `OPENFGA_MODEL_ID` are set in the
   environment (or in `.env.local` / `.env.development`).
-- PHP ≥ 8.4 and Composer dependencies are installed.
+- PHP ≥ 8.3 and Composer dependencies are installed.
 - The target API instance is reachable and healthy:
   `curl -s http://localhost:8000/calendars | jq .`
 

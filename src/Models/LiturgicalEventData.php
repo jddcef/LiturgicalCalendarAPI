@@ -7,11 +7,17 @@ use LiturgicalCalendar\Api\Models\RegionalData\DiocesanData\DiocesanLitCalItemCr
 
 abstract class LiturgicalEventData extends AbstractJsonSrcData
 {
-    public protected(set) string $event_key;
+    /** @phpstan-readonly-allow-private-mutation */
+    public string $event_key;
 
     public string $name;
 
     protected function __construct(string $event_key)
+    {
+        $this->event_key = $event_key;
+    }
+
+    protected function setEventKey(string $event_key): void
     {
         $this->event_key = $event_key;
     }

@@ -36,7 +36,7 @@ This runbook covers the no-downtime rollout of the RBAC create-governance featur
 Before starting, confirm:
 
 - `OPENFGA_API_URL`, `OPENFGA_STORE_ID`, and `OPENFGA_MODEL_ID` are set in the environment (or in `.env.local` / `.env.development`).
-- PHP ≥ 8.4 and Composer dependencies are installed (`composer install`).
+- PHP ≥ 8.3 and Composer dependencies are installed (`composer install`).
 - The target API instance is reachable and healthy:
 
   ```bash

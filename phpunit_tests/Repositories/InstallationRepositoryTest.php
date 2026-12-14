@@ -249,7 +249,7 @@ final class InstallationRepositoryTest extends RepositoryTestCase
         $other = self::openSecondConnection();
         $other->beginTransaction();
         try {
-            $first = new InstallationRepository($other)->findOrRegister($this->origin('https://first.example.org'), $this->keyId, 1);
+            $first = ( new InstallationRepository($other) )->findOrRegister($this->origin('https://first.example.org'), $this->keyId, 1);
             self::assertNotNull($first);
             self::assertTrue($first['created']);
 
