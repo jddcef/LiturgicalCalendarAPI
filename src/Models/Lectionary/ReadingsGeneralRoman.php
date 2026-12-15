@@ -14,6 +14,7 @@ use LiturgicalCalendar\Api\Enum\JsonData;
  * @phpstan-import-type ReadingsEasterVigilArray from ReadingsMap
  * @phpstan-import-type ReadingsWithEveningArray from ReadingsMap
  * @phpstan-import-type ReadingsSeasonalArray from ReadingsMap
+ * @phpstan-import-type ReadingsByCycleArray from ReadingsMap
  */
 final class ReadingsGeneralRoman
 {
@@ -196,12 +197,13 @@ final class ReadingsGeneralRoman
      *
      * Pretty much all of the readings in the Sanctorale Lectionary are of type ReadingsAbstract and its subclasses.
      * The only exception is All Souls Day, or commemoration of the Faithful Departed, which offers three schemas
-     * and is of type ReadingsMultipleSchemas.
+     * and is of type ReadingsMultipleSchemas. Entries whose readings follow the Sunday cycle
+     * (e.g. the Transfiguration) are of type ReadingsByCycle.
      *
      * @param string $offset The offset to retrieve the readings for.
-     * @return ReadingsAbstract|ReadingsSeasonal|ReadingsMultipleSchemas The readings for the specified sanctorale offset.
+     * @return ReadingsAbstract|ReadingsSeasonal|ReadingsMultipleSchemas|ReadingsByCycle The readings for the specified sanctorale offset.
      */
-    public function getSanctoraleReadings(string $offset): ReadingsAbstract|ReadingsSeasonal|ReadingsMultipleSchemas
+    public function getSanctoraleReadings(string $offset): ReadingsAbstract|ReadingsSeasonal|ReadingsMultipleSchemas|ReadingsByCycle
     {
         $readings = $this->sanctorale->getReadings($offset);
 
@@ -209,8 +211,9 @@ final class ReadingsGeneralRoman
             false === $readings instanceof ReadingsAbstract
             && false === $readings instanceof ReadingsSeasonal
             && false === $readings instanceof ReadingsMultipleSchemas
+            && false === $readings instanceof ReadingsByCycle
         ) {
-            throw new \UnexpectedValueException('The readings for the sanctorale are expected to be an instance of ReadingsSeasonal, of ReadingsMultipleSchemas, or an instance that extends ReadingsAbstract');
+            throw new \UnexpectedValueException('The readings for the sanctorale are expected to be an instance of ReadingsSeasonal, of ReadingsMultipleSchemas, of ReadingsByCycle, or an instance that extends ReadingsAbstract');
         }
 
         return $readings;
@@ -228,7 +231,7 @@ final class ReadingsGeneralRoman
     }
 
     /**
-     * @param array<string,ReadingsFerialArray|ReadingsFestiveArray|ReadingsFestiveWithVigilArray|ReadingsSeasonalArray|ReadingsMultipleSchemasArray> $readings
+     * @param array<string,ReadingsFerialArray|ReadingsFestiveArray|ReadingsFestiveWithVigilArray|ReadingsSeasonalArray|ReadingsMultipleSchemasArray|ReadingsByCycleArray> $readings
      */
     public function addSanctoraleReadings(array $readings): void
     {

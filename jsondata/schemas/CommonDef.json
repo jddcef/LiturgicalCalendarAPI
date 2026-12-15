@@ -501,7 +501,7 @@
         },
         "SourceReadings": {
             "title": "Lectionary Readings (source data)",
-            "description": "The readings for one liturgical event as stored in source data: everything Readings admits, plus the two vigil-bearing shapes only source data uses. Readings itself describes OUTPUT and must not be widened to admit these — doing so would let LitCal.json validate a shape the API cannot emit.",
+            "description": "The readings for one liturgical event as stored in source data: everything Readings admits, plus the two vigil-bearing shapes and the by-cycle shape only source data uses. Readings itself describes OUTPUT and must not be widened to admit these — doing so would let LitCal.json validate a shape the API cannot emit.",
             "oneOf": [
                 {
                     "$ref": "#/definitions/Readings"
@@ -511,7 +511,32 @@
                 },
                 {
                     "$ref": "#/definitions/ReadingsChristmasWithVigil"
+                },
+                {
+                    "$ref": "#/definitions/ReadingsByCycle"
                 }
+            ]
+        },
+        "ReadingsByCycle": {
+            "type": "object",
+            "title": "Readings by Sunday cycle",
+            "description": "SOURCE-DATA shape for a sanctorale celebration whose readings follow the Sunday cycle, e.g. the Transfiguration, whose Gospel is taken from Matthew, Mark or Luke in Years A, B and C. The calendar resolves it to the readings of the cycle in force, so output never uses this shape.",
+            "additionalProperties": false,
+            "properties": {
+                "year_a": {
+                    "$ref": "#/definitions/ReadingsFestive"
+                },
+                "year_b": {
+                    "$ref": "#/definitions/ReadingsFestive"
+                },
+                "year_c": {
+                    "$ref": "#/definitions/ReadingsFestive"
+                }
+            },
+            "required": [
+                "year_a",
+                "year_b",
+                "year_c"
             ]
         },
         "Day": {

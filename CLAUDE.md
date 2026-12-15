@@ -436,7 +436,9 @@ its own `is_vigil_for`, and its own flat `readings`. Nothing in output ever nest
 **Source data does nest one**, because there the vigil's readings belong to the event that has the vigil.
 So source schemas use `CommonDef.json#/definitions/SourceReadings` — `Readings` plus `ReadingsWithVigil`
 and `ReadingsChristmasWithVigil` — and `PropriumDeSanctis.json` has long declared equivalent variants
-locally for the same reason.
+locally for the same reason. `ReadingsByCycle` (`year_a`/`year_b`/`year_c`) is source-only for the same
+reason: a sanctorale entry whose readings follow the Sunday cycle (the Transfiguration) is resolved to one
+cycle's readings before output.
 
 **Never widen `Readings` to admit a source-only shape.** Doing so lets `LitCal.json` validate a response
 the API cannot emit, which is a wrong-green in the output schema. `CheckableItem` requires a `LitSchema`,
